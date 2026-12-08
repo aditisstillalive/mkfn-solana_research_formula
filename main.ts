@@ -8,12 +8,12 @@ const MAX = 600;
 
 // Each step: run order, then sources/thresholds/routing/failure behaviour.
 const STEPS: readonly string[] = [
-  "07:00 UTC cron: 1) CoinGecko SOL price+vol; 2) DefiLlama Solana TVL+DEX vol; 3) DEX Screener top Solana pairs; 4) RPC getRecentPerformanceSamples TPS.",
-  "Alert if SOL >5%/24h, TVL >8%, DEX vol >2x 7d mean, TPS -40% vs 1h.",
-  "LLM (1 call, capped 400 tokens) writes a 5-line brief to a Discord webhook; P1 pings @here.",
-  "Save values in SQLite for 7d means. Dedupe: key=signal+direction, mute 6h unless the move doubles.",
-  "Quiet day: one 'no signal' line. Violent day (>10%): rerun hourly.",
-  "Errors: pace 1 req/6s per API, 3 retries 2/4/8s; data >30min stale = skip signal, post DATA DOWN.",
+  "07:00 UTC: 1) CoinGecko SOL price+vol; 2) DefiLlama Solana TVL+DEX vol; 3) DEX Screener SOL pairs; 4) RPC getRecentPerformanceSamples: non-vote TPS=numNonVoteTransactions/samplePeriodSecs.",
+  "Alert if SOL ±5%/24h, TVL ±8% vs 24h, DEX vol >2x 7d mean, TPS -40% vs 1h; P1 = >10% or 2+ signals.",
+  "LLM (≤400 tok) writes 5-line Discord brief; P1 pings @here.",
+  "SQLite keeps 7d history. Dedupe: key=signal+direction, mute 6h unless move doubles.",
+  "Quiet day: one 'no signal' line; violent (P1): rerun hourly.",
+  "Errors: 1 req/6s per API, retries 2/4/8s; data >30min stale: skip it, post DATA DOWN.",
 ];
 
 const entry = STEPS.join("\n");
